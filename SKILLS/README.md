@@ -2,6 +2,6 @@
 
 One Codex skill:
 
-- [`prototype-lab`](./prototype-lab/SKILL.md): create/adopt, iterate, reusable prompts, isolated model/skill/design experiments, evidence-backed comparison and orchestrator reviews, browser verification, portable static/ZIP packs, ChatGPT Sites handoff.
+- [`prototype-lab`](./prototype-lab/SKILL.md): live UI picker, create/adopt portable browser prototypes, simple compare, verify self-containment, static/ZIP packs.
 
 Install or copy the skill folder into a Codex skills directory.

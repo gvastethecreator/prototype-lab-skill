@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 1,
   "artifactKind": "prototype",
   "entrypoint": "index.html",
   "id": "YYYY/MM/NNN-prototype",
@@ -7,25 +7,6 @@
   "question": "What should this prototype help decide?",
   "status": "draft",
   "date": "YYYY-MM-DD",
-  "mode": "single",
-  "model": "unknown",
-  "modelExact": "unknown",
-  "tags": ["browser-ui"],
-  "promptTemplates": [],
-  "runs": [],
-  "views": ["prototype"],
-  "proof": [],
-  "runtimeLayout": "split",
-  "provenance": {
-    "skills": ["prototype-lab"],
-    "models": ["unknown"],
-    "tokenUsage": { "input": "unknown", "output": "unknown", "total": "unknown" },
-    "toolCalls": "not captured",
-    "limitations": []
-  },
-  "packaging": {
-    "primary": true,
-    "includeLinkedPrototypes": false,
-    "defaultProofPolicy": "omit"
-  }
+  "profile": "tool",
+  "tags": ["browser-ui"]
 }

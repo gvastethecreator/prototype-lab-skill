@@ -4,8 +4,6 @@ import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const outputs = [
-  path.join(root, "SKILLS", "prototype-lab", "assets", "prototype-index", "icons"),
-  path.join(root, "SKILLS", "prototype-lab", "assets", "comparison-hub", "icons"),
   path.join(root, "SKILLS", "prototype-lab", "assets", "prototype-shell", "icons")
 ];
 const version = "3.44.0";

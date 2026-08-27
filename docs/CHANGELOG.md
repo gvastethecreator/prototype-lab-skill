@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-08-26 — smaller lab
+
+- Cut experiment, preflight, materialize, vary, prompt library, doctor, hub modes, and orchestrator review.
+- Kept picker, dated owners, simple compare, portable verify, and static ZIP pack.
+- Breaking: those retired commands are gone from `manage-prototype-lab.mjs`.
+
 ## 2026-08-20 — design rounds
 
 - Added `lab vary` so one owner can host structurally different design positions, flipped from the page, then narrowed or kept.
