@@ -11,8 +11,8 @@
 - Added `lab vary` so one owner can host structurally different design positions, flipped from the page, then narrowed or kept.
 - Round contract is one question, unique angles, a recommendation with a cost, and frozen position 1; sidecar overwrite of an unrelated app stays out of this skill.
 
-## 2026-08-12 — maintenance review
+## 2026-08-12
 
 - Standardized the root skill's command surface on pnpm 11.21.0.
 - Added a dependency-free lockfile and synchronized README/reference command examples.
-- Added maintenance evidence and concise VS Code tasks.
+
