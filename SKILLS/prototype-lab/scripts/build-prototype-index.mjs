@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { createHash } from "node:crypto";
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -57,11 +58,43 @@ export function resolvePrototypeId(id, prototypes) {
   return matches[0];
 }
 
-export async function buildPrototypeIndex({ workspace = process.cwd() } = {}) {
+export async function writePrototypeInventory({ workspace = process.cwd() } = {}) {
   const workspaceRoot = path.resolve(workspace);
   const prototypesRoot = path.join(workspaceRoot, "prototypes");
   await fs.mkdir(prototypesRoot, { recursive: true });
   const payload = await collectPrototypeIndex({ workspace: workspaceRoot });
+  const inventoryFile = path.join(prototypesRoot, "index.json");
+  const inventory = { ...payload, prototypes: payload.prototypes.map(({ folder, ...entry }) => entry) };
+  await fs.writeFile(inventoryFile, `${JSON.stringify(inventory, null, 2)}\n`, "utf8");
+  return { inventoryFile, payload };
+}
+
+export async function buildPrototypeIndex({ workspace = process.cwd(), renderer = "auto" } = {}) {
+  if (!["auto", "replace"].includes(renderer)) throw new Error("renderer must be auto or replace");
+  const { inventoryFile, payload } = await writePrototypeInventory({ workspace });
+  const outputFile = path.join(path.resolve(workspace), "prototypes", "index.html");
+  const existing = await fs.readFile(outputFile, "utf8").catch((error) => {
+    if (error.code === "ENOENT") return null;
+    throw error;
+  });
+  const rendererWritten = renderer === "replace" || existing === null || isManagedRenderer(existing);
+  if (rendererWritten) {
+    const html = renderPrototypeIndex(payload);
+    await fs.writeFile(outputFile, `<!-- prototype-lab-renderer-sha256:${sha256(html)} -->\n${html}`, "utf8");
+  }
+  return { outputFile, inventoryFile, payload, rendererWritten };
+}
+
+function isManagedRenderer(html) {
+  const marker = html.match(/^<!-- prototype-lab-renderer-sha256:([a-f0-9]{64}) -->\n/);
+  return Boolean(marker && sha256(html.slice(marker[0].length)) === marker[1]);
+}
+
+function sha256(content) {
+  return createHash("sha256").update(content).digest("hex");
+}
+
+export function renderPrototypeIndex(payload) {
   const rows = payload.prototypes.map((entry) => (
     `<li><a href="./${escapeHtml(entry.id)}/index.html">${escapeHtml(entry.title)}</a> <span>${escapeHtml(entry.status)}</span> <code>${escapeHtml(entry.id)}</code></li>`
   )).join("\n") || "<li>No prototypes yet. Run <code>lab quick --title \"Name\" --question \"What should this decide?\"</code>.</li>";
@@ -73,11 +106,11 @@ export async function buildPrototypeIndex({ workspace = process.cwd() } = {}) {
   <title>Prototype Lab</title>
   <style>
     :root { color-scheme: dark; }
-    body { margin: 0; padding: 24px; background: #000; color: #ededed; font: 13px/1.45 ui-sans-serif, system-ui, sans-serif; }
+    body { margin: 0; padding: 24px; background: #111; color: #ededed; font: 13px/1.45 ui-sans-serif, system-ui, sans-serif; }
     h1 { font-size: 20px; font-weight: 600; }
     ul { list-style: none; padding: 0; margin: 16px 0 0; display: grid; gap: 8px; }
     li { display: flex; gap: 12px; align-items: baseline; }
-    a { color: #c5f36d; }
+    a { color: #e8ba74; }
     span { color: #a1a1a1; }
     code { color: #737373; font-size: 11px; }
   </style>
@@ -91,9 +124,7 @@ ${rows}
 </body>
 </html>
 `;
-  const outputFile = path.join(prototypesRoot, "index.html");
-  await fs.writeFile(outputFile, html, "utf8");
-  return { outputFile, payload };
+  return html;
 }
 
 async function findMetadata(root, current = root, output = []) {
@@ -130,7 +161,8 @@ async function readJson(file, fallback) {
 
 const isDirect = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isDirect) {
-  const { outputFile, payload } = await buildPrototypeIndex({ workspace: process.cwd() });
-  console.log(`Wrote ${outputFile.replaceAll("\\", "/")}`);
+  const { outputFile, inventoryFile, payload, rendererWritten } = await buildPrototypeIndex({ workspace: process.cwd() });
+  console.log(`Wrote ${inventoryFile.replaceAll("\\", "/")}`);
+  console.log(`${rendererWritten ? "Wrote" : "Preserved"} ${outputFile.replaceAll("\\", "/")}`);
   console.log(`Indexed ${payload.summary.artifacts} artifacts.`);
 }

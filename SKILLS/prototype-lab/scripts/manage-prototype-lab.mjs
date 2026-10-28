@@ -117,8 +117,8 @@ function relativeFrom(compareId, variantId) {
 }
 
 async function sync() {
-  const index = await buildPrototypeIndex({ workspace });
-  return { command: "sync", index: toPosix(path.relative(workspace, index.outputFile)), count: index.payload.summary.artifacts };
+  const index = await buildPrototypeIndex({ workspace, renderer: args.renderer || "auto" });
+  return { command: "sync", index: toPosix(path.relative(workspace, index.outputFile)), inventory: toPosix(path.relative(workspace, index.inventoryFile)), rendererWritten: index.rendererWritten, count: index.payload.summary.artifacts };
 }
 
 async function status() {
@@ -351,11 +351,11 @@ function compareHtml(title, variants) {
   <title>${escapeHtml(title)}</title>
   <style>
     :root { color-scheme: dark; }
-    body { margin: 0; background: #000; color: #ededed; font: 12px/1.4 ui-sans-serif, system-ui, sans-serif; }
+    body { margin: 0; background: #111; color: #ededed; font: 12px/1.4 ui-sans-serif, system-ui, sans-serif; }
     nav { display: flex; gap: 8px; padding: 8px 12px; border-bottom: 1px solid #222; }
     button { background: #111; color: inherit; border: 1px solid #333; border-radius: 6px; padding: 6px 10px; }
-    button[aria-current="true"] { background: #c5f36d; color: #000; }
-    iframe { width: 100%; height: calc(100dvh - 41px); border: 0; background: #080808; }
+    button[aria-current="true"] { background: #e8ba74; color: #000; }
+    iframe { width: 100%; height: calc(100dvh - 41px); border: 0; background: #111; }
   </style>
 </head>
 <body>
@@ -395,7 +395,7 @@ Commands:
   adopt --path <folder> --question <text> [--title <name>]
   fork --from <id> [--title <name>]
   compare --ids <id>,<id>[,<id>] [--title <name>] [--question <text>]
-  sync
+  sync [--renderer auto|replace]
   status [--id <id>]
   open --id <id>
   preview [--id <id>] [--port <n>] [--check] [--open]
@@ -403,6 +403,9 @@ Commands:
   attach-proof --id <id> --file <path>
   pack --id <id> [--include-proof] [--no-zip]
   ship --id <id> [--include-proof]
+
+Inventory: prototypes/index.json is refreshed. Custom index.html is preserved.
+Use sync --renderer replace to replace it with the generic gallery.
 
 Live in-product variants: keep them in the prototype. See references/picker.md.
 Throwaway LOGIC HTML: use html-lab, not this skill.`);

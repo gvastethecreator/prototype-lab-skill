@@ -10,11 +10,18 @@ const execFileAsync = promisify(execFile);
 const repositoryRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const manager = path.join(repositoryRoot, "SKILLS", "prototype-lab", "scripts", "manage-prototype-lab.mjs");
 const workspace = await fs.mkdtemp(path.join(os.tmpdir(), "prototype-lab-daily-"));
+const rendererFile = path.join(workspace, "prototypes", "index.html");
+const inventoryFile = path.join(workspace, "prototypes", "index.json");
+let preservedRenderer;
 
 try {
   await run("init");
   const quick = await run("quick", "--title", "Daily board", "--question", "Can the operator recover?", "--profile", "tool");
   assert.equal(quick.profile, "tool");
+  const generatedRenderer = await fs.readFile(rendererFile, "utf8");
+  assert.match(generatedRenderer, /Daily board/);
+  preservedRenderer = `${generatedRenderer}<!-- custom gallery edit -->\n`;
+  await fs.writeFile(rendererFile, preservedRenderer, "utf8");
   const quickFolder = artifactFolder(quick.id);
   const metadata = await readJson(path.join(quickFolder, "metadata.json"));
   assert.equal(metadata.entrypoint, "index.html");
@@ -41,7 +48,7 @@ try {
   assert.equal(adopted.profile, "imported");
   assert.equal((await run("verify", "--id", adopted.id)).status, "passed");
 
-  const canvas = await run("quick", "--title", "Canvas recipe", "--question", "Does the stage resize correctly?", "--profile", "canvas");
+  const canvas = await run("create", "--title", "Canvas recipe", "--question", "Does the stage resize correctly?", "--profile", "canvas");
   assert.match(await fs.readFile(path.join(artifactFolder(canvas.id), "index.html"), "utf8"), /prototype-canvas/);
   assert.equal((await run("verify", "--id", canvas.id)).status, "passed");
 
@@ -68,6 +75,23 @@ try {
   assert.equal(await exists(path.join(workspace, shipped.packRoot)), true);
   assert.equal(await exists(path.join(workspace, shipped.zipPath)), true);
   assert.equal((await readJson(path.join(quickFolder, "metadata.json"))).status, "complete");
+  const inventory = await readJson(inventoryFile);
+  assert.equal(inventory.prototypes.find((entry) => entry.id === quick.id).status, "complete");
+  assert.equal(inventory.prototypes.some((entry) => "folder" in entry), false);
+  const replaced = await run("sync", "--renderer", "replace");
+  assert.equal(replaced.rendererWritten, true);
+  preservedRenderer = undefined;
+  const renamedMetadata = await readJson(path.join(quickFolder, "metadata.json"));
+  renamedMetadata.title = "Updated gallery title";
+  await fs.writeFile(path.join(quickFolder, "metadata.json"), JSON.stringify(renamedMetadata));
+  assert.equal((await run("sync")).rendererWritten, true);
+  assert.match(await fs.readFile(rendererFile, "utf8"), /Updated gallery title/);
+
+  preservedRenderer = "<!doctype html><html><body>Existing custom gallery</body></html>\n";
+  await fs.writeFile(rendererFile, preservedRenderer, "utf8");
+  await run("init");
+  assert.equal((await run("sync")).rendererWritten, false);
+  assert.equal((await readJson(inventoryFile)).summary.artifacts, inventory.summary.artifacts);
   console.log("prototype-lab daily workflow ok");
 } finally {
   await fs.rm(workspace, { recursive: true, force: true });
@@ -75,7 +99,14 @@ try {
 
 async function run(...args) {
   const { stdout } = await execFileAsync(process.execPath, [manager, ...args, "--workspace", workspace], { cwd: workspace, encoding: "utf8", maxBuffer: 8 * 1024 * 1024 });
-  return JSON.parse(stdout);
+  const result = JSON.parse(stdout);
+  if (preservedRenderer !== undefined && !(args[0] === "sync" && args.includes("replace"))) {
+    assert.equal(await fs.readFile(rendererFile, "utf8"), preservedRenderer, `${args[0]} overwrote the custom gallery`);
+  }
+  if (["quick", "create", "adopt", "fork", "compare"].includes(args[0])) {
+    assert.equal((await readJson(inventoryFile)).prototypes.some((entry) => entry.id === result.id), true);
+  }
+  return result;
 }
 
 function artifactFolder(id) {

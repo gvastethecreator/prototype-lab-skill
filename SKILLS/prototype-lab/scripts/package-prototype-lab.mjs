@@ -84,8 +84,8 @@ function launcherHtml(primary, sourceIds) {
   <title>${escapeHtml(primary.title)}</title>
   <style>
     :root { color-scheme: dark; }
-    body { margin: 0; padding: 24px; background: #000; color: #ededed; font: 13px/1.45 ui-sans-serif, system-ui, sans-serif; }
-    a { color: #c5f36d; }
+    body { margin: 0; padding: 24px; background: #111; color: #ededed; font: 13px/1.45 ui-sans-serif, system-ui, sans-serif; }
+    a { color: #e8ba74; }
   </style>
 </head>
 <body>

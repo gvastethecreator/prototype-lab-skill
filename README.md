@@ -55,7 +55,7 @@ node <skill-root>/scripts/manage-prototype-lab.mjs <command> --workspace .
 
 ## What Each Command Owns
 
-- `init`: creates `prototypes/` and writes a simple index
+- `init`: creates `prototypes/`, inventory, and a gallery if absent
 - `quick` / `create`: next dated owner, profile `blank` (default), `tool`, `mobile`, or `canvas`
 - `adopt`: import an existing self-contained static folder
 - `fork`: copy an owner; proof stays behind
@@ -63,16 +63,19 @@ node <skill-root>/scripts/manage-prototype-lab.mjs <command> --workspace .
 - `verify`: self-containment (no external runtime, no local paths, no missing files)
 - `attach-proof`: copy a screenshot into `proof/`
 - `open` / `preview`: file URL or local static server
-- `sync` / `status`: regenerate the index / list owners
+- `sync` / `status`: refresh inventory and the managed gallery / list owners
 - `pack` / `ship`: static folder + ZIP under `dist/prototype-lab/`
 
 Short numeric references such as `001` work when unique.
+
+Every inventory update writes `prototypes/index.json`. The generic gallery regenerates while its generated content is unchanged. Existing custom or edited HTML is preserved; use the project gallery tool or consume the JSON. Run `lab sync --renderer replace` only to replace the current HTML with the managed generic gallery.
 
 ## Artifact Model
 
 ```text
 prototypes/
   index.html
+  index.json
   <YYYY>/<MM>/<NNN>-slug/
     index.html
     metadata.json

@@ -1,22 +1,27 @@
 # Prototype Quality Bar
 
-Use after the core prototype works when it is complex, stateful, or meant to answer a real decision.
+Read before browser acceptance of an owner or picker. Match checks to the question and changed surface.
 
-## Look At It
+## Visual decision
 
-- One clear question. Visible success. Enough states to answer it.
-- Navigation, controls, errors, empty/loading, and reset paths work without explanation.
-- Semantic controls, labels, visible focus, keyboard path. No overlapping hit areas.
-- Horizontal overflow is a failure. Intentional vertical scroll is fine.
-- Check desktop and a phone width (`390x844`).
-- No external scripts, root-relative URLs, or files outside the owner folder.
+- Default to a near-black `#111` canvas and light neutral grays. Avoid blue and never use emerald green; reserve other colors for accents, states and data.
+- Prefer clear visuals to extra prose. Animate charts or transitions when they explain change or relationships; honor reduced motion and retain readable final values.
+- Keep copy minimal: each idea once, no explanation repeating the UI; retain needed labels, facts and evidence.
+- The first view shows what the piece is for and what to do next. Realistic text, numbers and imagery let the user judge it without narration.
+- Hierarchy comes from composition, type scale, spacing and contrast. A pile of equal cards, decorative stats or a large empty hero is not a default layout.
+- Fit the product's visual language. Without an existing product, choose a direction appropriate to the task; the blank scaffold's background is only a starting surface.
+- Controls, states and spacing form one consistent system. Dense tools may be dense; reading surfaces need readable line length; canvas work needs room for its content. Do not impose the lab's dark shell or a dashboard on unrelated UI.
+- In a picker, hold content and behavior constant so differences reveal the stated axis. Each direction needs an identifiable composition, not a tint swap.
 
-## Proof
+## Browser check
 
-A screenshot under `proof/` is enough. Attach with `lab attach-proof --id <id> --file <png>`. Do not invent a four-viewport receipt schema.
+- Exercise the primary path and the changed states: loading, empty, error, reset or cancellation only where relevant. Every visible control has a working action or an explicit unavailable state.
+- Check semantic controls, labels, readable contrast, visible focus and the keyboard path. The picker cannot steal keys from the UI or cover its primary action.
+- Inspect one desktop viewport. Add a phone width (`390x844`) for mobile or responsive work. No accidental horizontal overflow, clipped text, colliding targets or trapped scroll; intentional canvas pan is fine.
+- A screenshot shows a rendered state. It does not prove transitions, keyboard behavior, reset, portability or a flow.
 
-## Do Not
+## Evidence and ownership
 
-- Apply Prototype Lab chrome (dark shell, lime accent, compact density) to a canvas that should look like the product.
-- Fake metadata, debug panels, or nonfunctional controls.
-- Leave a dated owner sitting in `prototypes/` after the question is answered — fold into product or delete.
+`verify` checks local runtime references and self-containment, not appearance or interaction. Record what was actually observed: browser surface, viewport, exercised path and result. Attach a real capture with the portable tool's `attach-proof --workspace "<workspace>" --id "<id>" --file "<absolute-image-path>"`. No invented receipts or required multi-viewport schema.
+
+If browser execution is unavailable, state that limit and keep visual and interaction acceptance pending. Do not mark unobserved behavior as passed. Preserve useful owners and evidence; retirement follows the user's authority.

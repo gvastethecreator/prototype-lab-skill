@@ -1,4 +1,4 @@
-:root { color-scheme: dark; --black: #000; --surface: #080808; --text: #ededed; font-family: Inter, ui-sans-serif, system-ui, sans-serif; }
+:root { color-scheme: dark; --black: #111; --surface: #111; --text: #ededed; font-family: Inter, ui-sans-serif, system-ui, sans-serif; }
 *, *::before, *::after { box-sizing: border-box; }
 html, body { width: 100%; min-height: 100%; margin: 0; }
 body { min-height: 100dvh; overflow: auto; background: var(--black); color: var(--text); }

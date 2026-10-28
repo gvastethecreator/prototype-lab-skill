@@ -62,7 +62,7 @@ async function inspectRuntime(folder, { prototypesRoot, kind } = {}) {
   const textFiles = allFiles.filter((file) => /\.(?:html|css|js|mjs|json|md)$/i.test(file) && !toPosix(path.relative(folder, file)).startsWith("proof/"));
   const externalRuntime = /<(?:script|img|iframe|audio|video|source)\b[^>]*\bsrc=["']https?:\/\/|<link\b[^>]*\bhref=["']https?:\/\/|url\(\s*["']?https?:\/\//i;
   const rootRelative = /<(?:script|img|iframe|audio|video|source)\b[^>]*\bsrc=["']\/|<link\b[^>]*\bhref=["']\/|url\(\s*["']?\//i;
-  const localPath = /(?:\b[A-Z]:\\|file:\/\/|\/(?:Users|home)\/)/i;
+  const localPath = /(?:\b[A-Z]:\\|file:\/\/\/|\/(?:Users|home)\/)/i;
 
   for (const file of textFiles) {
     const relative = toPosix(path.relative(folder, file));

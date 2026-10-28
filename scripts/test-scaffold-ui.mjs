@@ -31,7 +31,7 @@ try {
   await tool.getByRole("button", { name: "States" }).click();
   await tool.locator(".state-card").first().waitFor();
   assert.ok(await tool.locator(".artifact-shell .tabler-icon").count() >= 10, "Tool shell should render local Tabler icons across navigation, actions, and states");
-  assert.equal(await accent(tool), "#c5f36d");
+  assert.equal(await accent(tool), "#e8ba74");
   assert.deepEqual(await visibleBorders(tool, ".artifact-shell *"), []);
   await assertNoOverflow(tool, "tool desktop");
   captures.push(await capture(tool, "tool-desktop.png"));
@@ -55,7 +55,7 @@ try {
     await page.goto(`${server.url}/${assets}/${profile.path}`, { waitUntil: "networkidle" });
     await page.locator(profile.root).waitFor();
     await assertNoOverflow(page, profile.id);
-    assert.ok(["rgb(0, 0, 0)", "rgb(8, 8, 8)"].includes(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)), `${profile.id} should use the shared black foundation`);
+    assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), "rgb(17, 17, 17)", `${profile.id} should use the shared #111 foundation`);
     captures.push(await capture(page, `${profile.id}.png`, profile.viewport.width < 600));
     await page.close();
   }

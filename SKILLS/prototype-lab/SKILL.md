@@ -1,75 +1,46 @@
 ---
 name: prototype-lab
-description: "Prototype Lab: live UI variant picker, create portable browser prototypes, compare options, verify self-containment, and package a static ZIP."
+description: "Prototype browser UIs, flip live visual variants, compare standalone options, or package a portable static build."
 ---
 
 # Prototype Lab
 
-Dated owners live at `prototypes/<YYYY>/<MM>/<NNN>-<slug>/`. Each one runs from its own `index.html`. `metadata.json` is the source of truth. Library and compare views are generated.
+Use `quick` for a browser UI; `picker` for live visual directions of the same piece; `compare` for independently runnable options; `ship` for a static ZIP. One-file interactive explanations belong to `html-lab`; evidence reports to `html-report`; non-browser logic experiments use the repository's normal tools.
 
-State-machine / logic throwaways: `html-lab`, not this skill.
+## Quick: edit, observe, verify
 
-## Choose The Smallest Route
+Resolve the installed skill root and the target workspace. Call the portable tool with both paths explicit:
 
-- Flip live visual variants of one piece: `picker`. No dated owner.
-- Test one idea: `quick`
-- Compare independently runnable options: `compare`
-- Verify and package: `ship`
+```text
+node "<skill-root>/scripts/manage-prototype-lab.mjs" <command> --workspace "<workspace>"
+```
 
-Run `node <skill-root>/scripts/manage-prototype-lab.mjs help`. In this repository: `pnpm run lab -- <command>`.
+1. Reuse the requested or existing owner for this idea. Otherwise run `quick --title "<title>" --question "<decision>"`; it creates the owner and refreshes inventory. Use its returned `id` and workspace-relative `path`. No separate `init` is needed.
+2. Edit inside that owner. Default `blank` is an empty canvas, not a finished design. Build the composition around the task and product: real content, a clear primary action, deliberate type and spacing, and the states needed to answer the question. Keep runtime and assets local. Done when the main path visibly answers the decision.
+3. Read [quality-bar.md](references/quality-bar.md), then inspect the rendered UI and exercise that path. Use `preview --id "<id>" --open` when an HTTP origin is needed; reuse a healthy preview first. Repair observed defects. Done when the relevant visual and interaction checks pass.
+4. Run `verify --id "<id>"` for self-containment. Attach an actual browser capture with `attach-proof --id "<id>" --file "<absolute-image-path>"` when proof is needed. Report the observed state, result and remaining limits. Static verification or a copied screenshot alone cannot prove interaction.
 
-## Picker Route
+The neutral default `blank` scaffold comes from `assets/prototype-blank/`. Choose `--profile tool|mobile|canvas` only when that scaffold fits the task. `adopt --path "<absolute-static-folder>" --question "<decision>"` imports an existing build; `fork --from "<id>"` creates a distinct iteration without copying proof. Keep useful owners until the user authorizes retirement.
 
-Use when the question is which visual direction to keep for one UI piece and the user wants to flip live. Skip `init` / `quick` unless they also need a dated lab owner.
+## Picker: one piece, distinct directions
 
-1. Scope to one piece. If the brief spans a dashboard, pick the highest-value control and say why.
-2. Recon stack, tokens, personality, and where the piece sits. No project: neutral grays, one accent, system font.
-3. Default **3** variants, cap 5. Name + axis each. Names describe direction (`Quiet`, `Editorial`), never Option A. Two tints of one idea are one variant — replace one.
-4. Build the picker from [references/picker.md](references/picker.md) verbatim. Isolated route or one HTML file. One variant at a time, full size, realistic context. Instant swap. Do not touch production code.
-5. Exercise every variant. Present the set and **stop**. User chooses. Honest cost per direction.
-6. Promote the winner into the product, then delete the picker surface unless they asked to keep it.
+`prototype-lab` owns picker execution. `variant` supplies visual-axis criteria only.
 
-## Quick Route
+1. Keep the requested comparison scope: a control, component or coherent screen. Inspect its stack, product tokens, context and decision. Done when all directions can answer the same question with the same content and behavior.
+2. Default to three directions, cap five unless requested. Give each a name and a structural axis: hierarchy, layout, density, typography or interaction. Color-only changes do not count as a direction. Done when differences and their costs are visible.
+3. Build an isolated route or HTML file using [picker.md](references/picker.md). One direction at full size in realistic context; reserve space for picker chrome. No dated owner or lab CLI is needed unless the user also wants a catalogued artifact. Done when switching, keyboard use and reload selection work.
+4. Apply [quality-bar.md](references/quality-bar.md) to every direction. Show the set with one sentence per tradeoff. If selection is unresolved, let the user choose; if a winner and integration are already authorized, continue. Remove the picker only within the user's cleanup authority.
 
-1. `... init` once per workspace (creates `prototypes/` and a simple index).
-2. `... quick --title <title> --question <decision-question> [--profile blank|tool|mobile|canvas]`.
-3. Build only inside the returned folder. Keep runtime, local assets, and proof there.
-4. Look at it in a browser. `... preview --id <id> --open` when modules, fetch, or media need an HTTP origin.
-5. `... verify --id <id>` for self-containment. `... attach-proof --id <id> --file <screenshot>` after you looked.
+## Compare and package
 
-`create` is the same command. `adopt --path <static-folder> --question <text>` for an existing self-contained build. `fork --from <id>` for a new iteration (proof is not copied).
+Compare independently runnable owners with `compare --ids "<id>,<id>"`. Its tab and iframe switcher references the originals; each original still owns its runtime and proof.
 
-Profiles:
+Before archive or upload, read [portable-run-pack.md](references/portable-run-pack.md). `ship --id "<id>" [--include-proof]` verifies self-containment, writes `dist/prototype-lab/<slug>/` plus ZIP, and marks the owner complete. That status means packed; it does not establish browser acceptance or publication. Public sharing retains the session's authorization boundary.
 
-- Default `blank` scaffold is neutral; from `assets/prototype-blank/`
-- `tool`: compact app shell
-- `mobile`: mobile-width root
-- `canvas`: 2D/WebGL stage
-- `imported`: assigned by `adopt`
+`scripts/package-prototype-lab.mjs` owns the portable pack. For ChatGPT Sites, use the available Sites building and hosting capabilities within the authorized publication scope.
 
-## Compare Route
+## Ownership and gallery
 
-1. Produce or adopt at least two standalone artifacts.
-2. `... compare --ids <id>,<id> [--title <title>] [--question <text>]`.
-3. The compare page is a tab + iframe switcher. It does not own the variants.
+Each independent artifact lives at `prototypes/<YYYY>/<MM>/<NNN>-<slug>/`, runs from its `index.html`, and uses `metadata.json` as its source of truth. Preserve unmanaged folders.
 
-## Ship Route
-
-`... ship --id <id> [--include-proof]` runs verify, writes `dist/prototype-lab/<slug>/` plus ZIP, and marks the owner complete.
-
-The pack is host-neutral: no build command, server runtime, or SPA fallback. Packaging is not publication. ChatGPT Sites: adapt via `sites-building`, publish via `sites-hosting`; confirm before public sharing.
-
-Read `references/portable-run-pack.md` before archive or upload. `scripts/package-prototype-lab.mjs` owns the static pack.
-
-## Integrity Contract
-
-- One owner at `prototypes/<YYYY>/<MM>/<NNN>-<slug>/` per independently generated result.
-- `metadata.json` is the artifact source of truth.
-- Keep required runtime files local. Reject horizontal overflow, root-relative URLs, external runtime dependencies, local paths, and missing references.
-- Preserve existing work. Never overwrite unmanaged folders.
-
-## Conditional References
-
-- `references/picker.md`: picker chrome. Copy verbatim.
-- `references/quality-bar.md`: look at it in a browser before claiming it works.
-- `references/portable-run-pack.md`: static/ZIP and publication safety.
+Creation, `init`, `sync` and `ship` refresh `prototypes/index.json`. The managed generic gallery updates only while its generated content is unchanged. Existing custom or edited renderers stay byte-for-byte intact; refresh their data through the project's gallery tool. Older unmarked HTML belongs to the project. `sync --renderer replace` requires explicit authority to replace that renderer.
