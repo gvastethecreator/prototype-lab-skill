@@ -26,6 +26,16 @@ try {
   assert.equal(manifest.includesProof, false);
   assert.equal(await exists(path.join(packRoot, "prototypes", ...first.id.split("/"), "index.html")), true);
   assert.equal(await exists(path.join(packRoot, "prototypes", ...first.id.split("/"), "proof")), false);
+  const repeated = await run("pack", "--id", compared.id);
+  assert.equal(repeated.packRoot, packed.packRoot);
+  await fs.writeFile(path.join(packRoot, "operator-note.txt"), "keep this\n");
+  await assert.rejects(run("pack", "--id", compared.id), /untracked/);
+  assert.equal(await fs.readFile(path.join(packRoot, "operator-note.txt"), "utf8"), "keep this\n");
+  await assert.rejects(run("pack", "--id", first.id, "--output", path.dirname(artifactFolder(first.id))), /overlap/);
+  assert.equal(await exists(path.join(artifactFolder(first.id), "metadata.json")), true);
+  const nested = await run("compare", "--ids", `${compared.id},${first.id}`, "--title", "Nested pair");
+  const nestedPack = await run("pack", "--id", nested.id);
+  assert.deepEqual(nestedPack.sourceIds.slice().sort(), [nested.id, compared.id, first.id, second.id].sort());
 
   const leakFile = path.join(artifactFolder(second.id), "app.js");
   const leakedPath = ["C:", "work", "secret"].join("\\");
@@ -34,6 +44,12 @@ try {
   const packedApp = await fs.readFile(path.join(workspace, leakedPack.packRoot, "prototypes", ...second.id.split("/"), "app.js"), "utf8");
   assert.equal(packedApp.includes(leakedPath), false);
   assert.match(packedApp, /<local-path>/);
+  const leakedPackRoot = path.join(workspace, leakedPack.packRoot);
+  const archivePath = path.join(workspace, leakedPack.zipPath);
+  await fs.writeFile(archivePath, "operator archive");
+  await assert.rejects(run("pack", "--id", second.id), /unowned or edited ZIP/);
+  assert.equal(await fs.readFile(archivePath, "utf8"), "operator archive");
+  assert.equal(await exists(path.join(leakedPackRoot, "pack.json")), true);
 
   console.log("prototype-lab portable tools ok");
 } finally {

@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 
 import { execFile } from "node:child_process";
-import { promises as fs } from "node:fs";
+import { constants, promises as fs } from "node:fs";
 import http from "node:http";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { promisify } from "node:util";
-import { buildPrototypeIndex, collectPrototypeIndex, resolvePrototypeId } from "./build-prototype-index.mjs";
+import { assertNoLinks, buildPrototypeIndex, collectPrototypeIndex, resolvePrototypeId } from "./build-prototype-index.mjs";
 import { packPrototype } from "./package-prototype-lab.mjs";
 import { verifyPrototype } from "./verify-prototype-lab.mjs";
 
@@ -38,14 +38,16 @@ const commandMap = {
 };
 
 try {
-  const result = await (commandMap[command] || unknownCommand)();
+  const result = await (args.help ? printHelp : commandMap[command] || unknownCommand)();
   if (result) print(result);
+  if (result?.status === "blocked") process.exitCode = 1;
 } catch (error) {
   console.error(error.message || error);
   process.exitCode = 1;
 }
 
 async function init() {
+  await assertNoLinks(prototypesRoot);
   await fs.mkdir(prototypesRoot, { recursive: true });
   const index = await buildPrototypeIndex({ workspace });
   return { command: "init", workspace: toPosix(workspace), index: toPosix(path.relative(workspace, index.outputFile)), count: index.payload.summary.artifacts };
@@ -58,20 +60,21 @@ async function createPrototype() {
   if (!profiles.has(profile)) throw new Error(`Unknown profile: ${profile}. Use blank, tool, mobile, or canvas.`);
   const owner = await allocateOwner(args.slug || slugify(title));
   await copyScaffold(profile, owner.folder);
-  await writeOwnerFiles(owner, { title, question, profile, status: "draft", artifactKind: "prototype" });
+  await writeOwnerFiles(owner, { title, question, profile, status: "draft", artifactKind: "prototype" }, { initializeData: true });
   await buildPrototypeIndex({ workspace });
   return { command: "create", id: owner.id, path: toPosix(path.relative(workspace, owner.folder)), profile };
 }
 
 async function adoptPrototype() {
   const source = path.resolve(required(args.path, "adopt requires --path"));
-  if (!(await exists(source))) throw new Error(`Path not found: ${source}`);
+  await assertNoLinks(source);
+  if (!(await fs.stat(source)).isDirectory() || !(await fs.stat(path.join(source, "index.html")).catch(() => null))?.isFile()) throw new Error("adopt needs a source folder with an index.html file.");
+  if (isWithin(source, prototypesRoot)) throw new Error("adopt source cannot contain the prototypes output folder.");
   const title = args.title || path.basename(source);
   const question = required(args.question, "adopt requires --question");
   const owner = await allocateOwner(args.slug || slugify(title));
   await copyTree(source, owner.folder, { exclude: ["proof"] });
   await writeOwnerFiles(owner, { title, question, profile: "imported", status: "draft", artifactKind: "prototype" });
-  if (!(await exists(path.join(owner.folder, "index.html")))) throw new Error("adopt needs an index.html in the source folder.");
   await buildPrototypeIndex({ workspace });
   return { command: "adopt", id: owner.id, path: toPosix(path.relative(workspace, owner.folder)), profile: "imported" };
 }
@@ -79,6 +82,11 @@ async function adoptPrototype() {
 async function forkPrototype() {
   const source = await artifactRecord(required(args.from || args.id, "fork requires --from"));
   const title = args.title || `${source.metadata.title} copy`;
+  await assertNoLinks(path.join(source.folder, "artifact-data.js"));
+  const generatedData = await fs.readFile(path.join(source.folder, "artifact-data.js"), "utf8").catch((error) => {
+    if (error.code === "ENOENT") return null;
+    throw error;
+  });
   const owner = await allocateOwner(args.slug || slugify(title));
   await copyTree(source.folder, owner.folder, { exclude: ["proof"] });
   await writeOwnerFiles(owner, {
@@ -87,7 +95,7 @@ async function forkPrototype() {
     question: args.question || source.metadata.question,
     status: "draft",
     parentId: source.id
-  });
+  }, { initializeData: generatedData === artifactDataScript(source.metadata) });
   await buildPrototypeIndex({ workspace });
   return { command: "fork", id: owner.id, from: source.id, path: toPosix(path.relative(workspace, owner.folder)) };
 }
@@ -113,7 +121,7 @@ function relativeFrom(compareId, variantId) {
   const toParts = variantId.split("/");
   let index = 0;
   while (index < fromParts.length && fromParts[index] === toParts[index]) index += 1;
-  return `${"../".repeat(fromParts.length - index)}${toParts.slice(index).join("/")}/index.html`;
+  return `${"../".repeat(fromParts.length - index)}${toParts.slice(index).map(encodeURIComponent).join("/")}/index.html`;
 }
 
 async function sync() {
@@ -136,15 +144,13 @@ async function status() {
 
 async function openPrototype() {
   const record = await artifactRecord(required(args.id, "open requires --id"));
-  const target = path.join(record.folder, record.metadata.entrypoint || "index.html");
-  const url = pathToFileUrl(target);
+  const target = path.join(record.folder, "index.html");
+  const url = pathToFileURL(target).href;
   if (args.open) await launchUrl(url);
   return { command: "open", id: record.id, url, opened: Boolean(args.open) };
 }
 
 async function previewPrototype() {
-  await fs.mkdir(prototypesRoot, { recursive: true });
-  if (!(await exists(path.join(prototypesRoot, "index.html")))) await buildPrototypeIndex({ workspace });
   const host = "127.0.0.1";
   const requestedPort = args.port === undefined ? 8787 : Number(args.port);
   if (!Number.isInteger(requestedPort) || requestedPort < 0 || requestedPort > 65535) throw new Error("preview --port must be between 0 and 65535");
@@ -153,9 +159,14 @@ async function previewPrototype() {
   if (args.id) {
     const record = await artifactRecord(args.id);
     id = record.id;
-    relative = `${record.id}/${record.metadata.entrypoint || "index.html"}`;
+    relative = `${record.id.split("/").map(encodeURIComponent).join("/")}/index.html`;
   }
-  const server = http.createServer(async (request, response) => serveStaticRequest(request, response, prototypesRoot));
+  await assertNoLinks(prototypesRoot);
+  await fs.mkdir(prototypesRoot, { recursive: true });
+  if (!(await exists(path.join(prototypesRoot, "index.html")))) await buildPrototypeIndex({ workspace });
+  const server = http.createServer((request, response) => {
+    serveStaticRequest(request, response, prototypesRoot).catch(() => response.writeHead(500).end("Preview failed"));
+  });
   await new Promise((resolve, reject) => server.once("error", reject).listen(requestedPort, host, resolve));
   const url = `http://${host}:${server.address().port}/${relative}`;
   const info = { command: "preview", id, status: "serving", url, stop: "Ctrl+C" };
@@ -187,12 +198,21 @@ async function attachProof() {
   const files = [].concat(args.file || args.files || []).flatMap((value) => String(value).split(",")).map((value) => value.trim()).filter(Boolean);
   if (!files.length) throw new Error("attach-proof requires --file <path>");
   const proofRoot = path.join(record.folder, "proof");
+  await assertNoLinks(proofRoot);
+  const destinations = new Set();
+  for (const file of files) {
+    const source = path.resolve(file);
+    const destination = path.join(proofRoot, path.basename(source));
+    if (!(await fs.stat(source)).isFile()) throw new Error(`Proof source is not a file: ${source}`);
+    if (destinations.has(destination) || await exists(destination) || path.basename(destination) === "verification-report.json") throw new Error(`Proof destination already exists or is reserved: ${destination}`);
+    destinations.add(destination);
+  }
   await fs.mkdir(proofRoot, { recursive: true });
   const copied = [];
   for (const file of files) {
     const source = path.resolve(file);
     const destination = path.join(proofRoot, path.basename(source));
-    await fs.copyFile(source, destination);
+    await fs.copyFile(source, destination, constants.COPYFILE_EXCL);
     copied.push(toPosix(path.relative(record.folder, destination)));
   }
   return { command: "attach-proof", id: record.id, files: copied };
@@ -222,18 +242,21 @@ async function shipPrototype() {
 
 async function allocateOwner(slug) {
   const date = args.date || new Date().toISOString().slice(0, 10);
+  if (typeof date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(Date.parse(date)) || new Date(date).toISOString().slice(0, 10) !== date) throw new Error("--date must be a valid YYYY-MM-DD date.");
   const [year, month] = date.split("-");
+  await collectPrototypeIndex({ workspace });
   const monthRoot = path.join(prototypesRoot, year, month);
+  await assertNoLinks(monthRoot);
   await fs.mkdir(monthRoot, { recursive: true });
   const next = await nextSequence(monthRoot);
   const folderName = `${String(next).padStart(3, "0")}-${slugify(slug)}`;
   const folder = path.join(monthRoot, folderName);
-  await fs.mkdir(folder, { recursive: true });
+  await fs.mkdir(folder);
   return { id: `${year}/${month}/${folderName}`, folder, date, number: next };
 }
 
 async function nextSequence(monthRoot) {
-  const names = await fs.readdir(monthRoot).catch(() => []);
+  const names = await fs.readdir(monthRoot);
   const highest = names.map((name) => Number(name.match(/^(\d+)-/)?.[1])).filter(Number.isFinite);
   return (highest.length ? Math.max(...highest) : 0) + 1;
 }
@@ -248,8 +271,9 @@ async function copyScaffold(profile, folder) {
   await copyTree(path.join(skillRoot, "assets", assets[profile]), folder);
 }
 
-async function writeOwnerFiles(owner, fields) {
+async function writeOwnerFiles(owner, fields, { initializeData = false } = {}) {
   const metadata = {
+    ...fields,
     schemaVersion: 1,
     artifactKind: fields.artifactKind || "prototype",
     entrypoint: "index.html",
@@ -266,30 +290,31 @@ async function writeOwnerFiles(owner, fields) {
   };
   await writeJson(path.join(owner.folder, "metadata.json"), metadata);
   const artifactData = path.join(owner.folder, "artifact-data.js");
-  if (metadata.artifactKind === "prototype") {
-    await fs.writeFile(artifactData, `window.PROTOTYPE_ARTIFACT_DATA = ${JSON.stringify({
-      id: metadata.id,
-      title: metadata.title,
-      question: metadata.question,
-      status: metadata.status
-    }, null, 2)};\n`);
+  if (metadata.artifactKind === "prototype" && initializeData) {
+    await fs.writeFile(artifactData, artifactDataScript(metadata));
   }
   const readme = path.join(owner.folder, "README.md");
   if (!(await exists(readme))) {
-    await fs.writeFile(readme, `# ${metadata.title}\n\nQuestion: ${metadata.question}\n\nRun: open \`index.html\` or \`pnpm run lab -- preview --id ${metadata.id}\`.\n`);
+    await fs.writeFile(readme, `# ${metadata.title}\n\nQuestion: ${metadata.question}\n\nRun: open \`index.html\` or use the installed skill's portable preview command with \`--id ${metadata.id}\` and your workspace path.\n`);
   }
+}
+
+function artifactDataScript(metadata) {
+  return `window.PROTOTYPE_ARTIFACT_DATA = ${JSON.stringify({ id: metadata.id, title: metadata.title, question: metadata.question, status: metadata.status }, null, 2)};\n`;
 }
 
 async function artifactRecord(id) {
   const payload = await collectPrototypeIndex({ workspace });
   const entry = resolvePrototypeId(id, payload.prototypes);
-  const folder = path.join(workspace, "prototypes", ...entry.id.split("/"));
+  const folder = entry.folder;
   const metadata = JSON.parse(await fs.readFile(path.join(folder, "metadata.json"), "utf8"));
+  if (metadata.entrypoint !== "index.html") throw new Error(`Owner entrypoint must be index.html: ${entry.id}`);
   return { id: entry.id, folder, metadata };
 }
 
 async function copyTree(from, to, { exclude = [] } = {}) {
-  const stat = await fs.stat(from);
+  const stat = await fs.lstat(from);
+  if (stat.isSymbolicLink()) throw new Error(`Cannot copy linked path: ${from}`);
   if (stat.isFile()) {
     await fs.mkdir(path.dirname(to), { recursive: true });
     await fs.copyFile(from, to);
@@ -300,13 +325,16 @@ async function copyTree(from, to, { exclude = [] } = {}) {
     if (exclude.includes(entry.name) || entry.name === ".git" || entry.name === "node_modules") continue;
     const source = path.join(from, entry.name);
     const destination = path.join(to, entry.name);
+    if (entry.isSymbolicLink()) throw new Error(`Cannot copy linked path: ${source}`);
     if (entry.isDirectory()) await copyTree(source, destination, { exclude });
     else if (entry.isFile()) await fs.copyFile(source, destination);
   }
 }
 
 async function serveStaticRequest(request, response, root) {
-  const pathname = decodeURIComponent(new URL(request.url, "http://127.0.0.1").pathname).replace(/^\/+/, "");
+  let pathname;
+  try { pathname = decodeURIComponent(new URL(request.url, "http://127.0.0.1").pathname).replace(/^\/+/, ""); }
+  catch { response.writeHead(400).end("Invalid URL"); return; }
   let candidate = path.resolve(root, pathname || "index.html");
   if (!isWithin(root, candidate)) {
     response.writeHead(403).end("Forbidden");
@@ -314,6 +342,8 @@ async function serveStaticRequest(request, response, root) {
   }
   const stat = await fs.stat(candidate).catch(() => null);
   if (stat?.isDirectory()) candidate = path.join(candidate, "index.html");
+  try { await assertNoLinks(candidate); }
+  catch { response.writeHead(403).end("Forbidden"); return; }
   const content = await fs.readFile(candidate).catch(() => null);
   if (!content) {
     response.writeHead(404).end("Not found");
@@ -362,7 +392,7 @@ function compareHtml(title, variants) {
   <nav id="nav"></nav>
   <iframe id="frame" title="variant"></iframe>
   <script>
-    const variants = ${JSON.stringify(variants)};
+    const variants = ${JSON.stringify(variants).replaceAll("<", "\\u003c")};
     const nav = document.getElementById("nav");
     const frame = document.getElementById("frame");
     function show(index) {
@@ -408,7 +438,7 @@ Inventory: prototypes/index.json is refreshed. Custom index.html is preserved.
 Use sync --renderer replace to replace it with the generic gallery.
 
 Live in-product variants: keep them in the prototype. See references/picker.md.
-Throwaway LOGIC HTML: use html-lab, not this skill.`);
+Throwaway logic checks: use the repository's normal tools.`);
   return null;
 }
 
@@ -439,10 +469,6 @@ function required(value, message) {
 
 function slugify(value) {
   return String(value).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 48) || "prototype";
-}
-
-function pathToFileUrl(file) {
-  return `file:///${toPosix(path.resolve(file))}`;
 }
 
 function isWithin(parent, candidate) {

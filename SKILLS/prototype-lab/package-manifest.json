@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "packageRoot": "SKILLS/prototype-lab",
   "algorithm": "sha256",
-  "packageSha256": "62f3e47880e33353783774d6c85e3377d20fffbcf044c8c79f2023a35007a3e4",
+  "packageSha256": "bcd64f34950eebf4ad74897e20e1fa94ee57a9813cafc359d0784f027f59f2dd",
   "excludedFromDigest": [
     "package-manifest.json"
   ],
@@ -347,8 +347,8 @@
     },
     {
       "path": "assets/prototype-shell/index.html",
-      "sha256": "3040e15dcbc08a9a2109fc23ae2ab5c41d491b2e7782dfe148b5e58af9b008cc",
-      "bytes": 3269
+      "sha256": "1c688c5e76c1b4eed151eb1a8cce0cc491715b7d4f232f7ca3cc5172cacecd10",
+      "bytes": 3224
     },
     {
       "path": "assets/prototype-shell/metadata.json",
@@ -372,38 +372,38 @@
     },
     {
       "path": "references/portable-run-pack.md",
-      "sha256": "878d1ac7fa9acb5fd8e205c0ac50444ecc7c0e984a0bb48738dee2e25f78000c",
-      "bytes": 553
+      "sha256": "db45f8600d676bdca0fe868615a584432b5090ae07a375434ddf83bc61385a4a",
+      "bytes": 1010
     },
     {
       "path": "references/quality-bar.md",
-      "sha256": "330157e3a3a8640a3c03b3abc5d2f5f16110a9861eb502e841a8e675f0d85a83",
-      "bytes": 2779
+      "sha256": "82cf95efd90b7640183deef65996229971424e2309a44ca1c7c6c6a82adcfaf6",
+      "bytes": 2802
     },
     {
       "path": "scripts/build-prototype-index.mjs",
-      "sha256": "e61c9b81c16488b98d4957e8d84d23aed50389e7675a469518e5fffaa7b33e79",
-      "bytes": 6969
+      "sha256": "fc38dc69cb979df7351d4992b141d6f072305016eb11bbce3c7869378632c023",
+      "bytes": 8721
     },
     {
       "path": "scripts/manage-prototype-lab.mjs",
-      "sha256": "46f123d78c6ff1d2c1486070a1666ac7b1eb62f2cb7ea8d773a5081b290e4680",
-      "bytes": 19753
+      "sha256": "a85c2500146d8addbbca62ce0e9efb7ba120970853458f7fc82e31287ca14cd4",
+      "bytes": 21919
     },
     {
       "path": "scripts/package-prototype-lab.mjs",
-      "sha256": "8b9ae49734086f3059ae9c4a79673270f9b6d6358635ad4f1723cb3b94fc9e76",
-      "bytes": 8947
+      "sha256": "3c80263a1d301fb0d868326601d138e657db10618752e68fd50a4f2d05959991",
+      "bytes": 13616
     },
     {
       "path": "scripts/verify-prototype-lab.mjs",
-      "sha256": "363a2e68cd5706d988d5a498eedd2218ad5386517a12dec9fbf6a37b734d21a9",
-      "bytes": 7447
+      "sha256": "6efd009d9a4f66557ed759ab01f785b1a6070bcf6be3e73330787289eb88b300",
+      "bytes": 8962
     },
     {
       "path": "SKILL.md",
-      "sha256": "4f4c307f42f50e153c9292b27e771af11156c01dabbe6f803fd5ecc64df484f4",
-      "bytes": 4897
+      "sha256": "12c969274f4f6ea0e059a402705b71d82c8cbecdd41d8e2e5bcdeac6fc1876a6",
+      "bytes": 5060
     }
   ]
 }

@@ -91,13 +91,12 @@ pnpm run lab -- pack --id 003
 pnpm run lab -- pack --id 003 --include-proof
 ```
 
-The pack includes the primary artifact, linked compare variants, a launcher, and SHA-256 hashes. Proof is omitted by default. Packaging is not permission to publish.
+The pack includes the primary artifact, nested compare variants, a launcher, and SHA-256 hashes. Proof is omitted by default. Output cannot overlap `prototypes/`; repacking rejects edited or unowned destinations. Filename exclusions and path redaction do not replace a review for private content. Packaging is not permission to publish.
 
 ## Development Validation
 
 ```powershell
 pnpm run check
-python <codex-home>/skills/.system/skill-creator/scripts/quick_validate.py SKILLS/prototype-lab
 ```
 
 Optional browser scaffold proof: set `PROTOTYPE_LAB_PLAYWRIGHT_ROOT`. Set `PROTOTYPE_LAB_CHROMIUM_EXECUTABLE_PATH` when using an installed Chromium.

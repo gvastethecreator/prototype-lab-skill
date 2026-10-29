@@ -27,6 +27,8 @@ try {
   assert.equal(metadata.entrypoint, "index.html");
   assert.equal(metadata.question, "Can the operator recover?");
   assert.match(await fs.readFile(path.join(quickFolder, "artifact-data.js"), "utf8"), /Daily board/);
+  await assert.rejects(run("quick", "--title", "Invalid date", "--question", "Date?", "--date", "../escape-10-01"), /YYYY-MM-DD/);
+  assert.equal(await exists(path.join(workspace, "escape")), false);
 
   const verified = await run("verify", "--id", quick.id);
   assert.equal(verified.status, "passed", JSON.stringify(verified.errors || [], null, 2));
@@ -34,23 +36,46 @@ try {
   const forked = await run("fork", "--from", quick.id, "--title", "Daily board compact");
   const forkMetadata = await readJson(path.join(artifactFolder(forked.id), "metadata.json"));
   assert.equal(forkMetadata.parentId, quick.id);
+  assert.match(await fs.readFile(path.join(artifactFolder(forked.id), "artifact-data.js"), "utf8"), /Daily board compact/);
 
   const proofSource = path.join(workspace, "fork-note.txt");
   await fs.writeFile(proofSource, "manual evidence\n", "utf8");
   const attached = await run("attach-proof", "--id", forked.id, "--file", proofSource);
   assert.equal(attached.files.length, 1);
+  await fs.writeFile(proofSource, "changed source\n");
+  await assert.rejects(run("attach-proof", "--id", forked.id, "--file", proofSource), /already exists/);
+  assert.equal(await fs.readFile(path.join(artifactFolder(forked.id), "proof", "fork-note.txt"), "utf8"), "manual evidence\n");
 
   const importedSource = path.join(workspace, "existing-static");
   await fs.mkdir(importedSource, { recursive: true });
   await fs.writeFile(path.join(importedSource, "index.html"), '<!doctype html><html><head><link rel="stylesheet" href="./style.css"></head><body><main>Imported</main></body></html>\n', "utf8");
   await fs.writeFile(path.join(importedSource, "style.css"), "body{margin:0}\n", "utf8");
+  const importedData = 'window.PROTOTYPE_ARTIFACT_DATA = {items: ["preserve me"]};\n';
+  await fs.writeFile(path.join(importedSource, "artifact-data.js"), importedData);
   const adopted = await run("adopt", "--path", importedSource, "--title", "Imported static", "--question", "Is the imported build portable?");
   assert.equal(adopted.profile, "imported");
+  assert.equal(await fs.readFile(path.join(artifactFolder(adopted.id), "artifact-data.js"), "utf8"), importedData);
+  const importedFork = await run("fork", "--from", adopted.id, "--title", "Imported copy");
+  assert.equal(await fs.readFile(path.join(artifactFolder(importedFork.id), "artifact-data.js"), "utf8"), importedData);
   assert.equal((await run("verify", "--id", adopted.id)).status, "passed");
+  const beforeInvalidImport = await fs.readFile(inventoryFile, "utf8");
+  await assert.rejects(run("adopt", "--path", workspace, "--question", "Invalid?"), /index.html|contain/);
+  assert.equal(await fs.readFile(inventoryFile, "utf8"), beforeInvalidImport);
+  await fs.writeFile(path.join(artifactFolder(adopted.id), "style.css"), 'body{background:url("missing.png")}');
+  await assert.rejects(run("verify", "--id", adopted.id, "--write"), (error) => error.code === 1 && JSON.parse(error.stdout).errors.some((issue) => issue.code === "missing-reference"));
+  await fs.writeFile(path.join(artifactFolder(adopted.id), "style.css"), "body{margin:0}\n");
+  const afterReport = await run("verify", "--id", adopted.id);
+  assert.equal(afterReport.proofCount, 0);
+  assert.equal(afterReport.warnings.some((issue) => issue.code === "missing-proof"), true);
 
   const canvas = await run("create", "--title", "Canvas recipe", "--question", "Does the stage resize correctly?", "--profile", "canvas");
   assert.match(await fs.readFile(path.join(artifactFolder(canvas.id), "index.html"), "utf8"), /prototype-canvas/);
   assert.equal((await run("verify", "--id", canvas.id)).status, "passed");
+  const canvasMetaPath = path.join(artifactFolder(canvas.id), "metadata.json");
+  const canvasMetadata = await fs.readFile(canvasMetaPath, "utf8");
+  await fs.writeFile(canvasMetaPath, JSON.stringify({ ...JSON.parse(canvasMetadata), id: "../outside" }));
+  await assert.rejects(run("status"), /does not match/);
+  await fs.writeFile(canvasMetaPath, canvasMetadata);
 
   const compared = await run("compare", "--ids", `${quick.id},${forked.id}`, "--title", "Daily board comparison");
   assert.equal(compared.variants.length, 2);

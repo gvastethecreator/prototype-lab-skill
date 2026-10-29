@@ -22,6 +22,6 @@ Read before browser acceptance of an owner or picker. Match checks to the questi
 
 ## Evidence and ownership
 
-`verify` checks local runtime references and self-containment, not appearance or interaction. Record what was actually observed: browser surface, viewport, exercised path and result. Attach a real capture with the portable tool's `attach-proof --workspace "<workspace>" --id "<id>" --file "<absolute-image-path>"`. No invented receipts or required multi-viewport schema.
+`verify` checks known static references; its scope and limits are in SKILL.md. Record what was actually observed: browser surface, viewport, exercised path and result. Attach a real capture with the portable tool's `attach-proof --workspace "<workspace>" --id "<id>" --file "<absolute-image-path>"`. Existing proof files are preserved; the verification report does not count as attached proof.
 
 If browser execution is unavailable, state that limit and keep visual and interaction acceptance pending. Do not mark unobserved behavior as passed. Preserve useful owners and evidence; retirement follows the user's authority.

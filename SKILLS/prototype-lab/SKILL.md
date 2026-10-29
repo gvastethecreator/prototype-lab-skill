@@ -18,7 +18,7 @@ node "<skill-root>/scripts/manage-prototype-lab.mjs" <command> --workspace "<wor
 1. Reuse the requested or existing owner for this idea. Otherwise run `quick --title "<title>" --question "<decision>"`; it creates the owner and refreshes inventory. Use its returned `id` and workspace-relative `path`. No separate `init` is needed.
 2. Edit inside that owner. Default `blank` is an empty canvas, not a finished design. Build the composition around the task and product: real content, a clear primary action, deliberate type and spacing, and the states needed to answer the question. Keep runtime and assets local. Done when the main path visibly answers the decision.
 3. Read [quality-bar.md](references/quality-bar.md), then inspect the rendered UI and exercise that path. Use `preview --id "<id>" --open` when an HTTP origin is needed; reuse a healthy preview first. Repair observed defects. Done when the relevant visual and interaction checks pass.
-4. Run `verify --id "<id>"` for self-containment. Attach an actual browser capture with `attach-proof --id "<id>" --file "<absolute-image-path>"` when proof is needed. Report the observed state, result and remaining limits. Static verification or a copied screenshot alone cannot prove interaction.
+4. Run `verify --id "<id>"` for known static references. It checks local HTML/CSS references and literal module imports; generated URLs and runtime requests still need browser checks. A blocked result exits nonzero. Attach an actual browser capture with `attach-proof --id "<id>" --file "<absolute-image-path>"` when proof is needed. Report the observed state, result and remaining limits. Static verification or a copied screenshot alone cannot prove interaction.
 
 The neutral default `blank` scaffold comes from `assets/prototype-blank/`. Choose `--profile tool|mobile|canvas` only when that scaffold fits the task. `adopt --path "<absolute-static-folder>" --question "<decision>"` imports an existing build; `fork --from "<id>"` creates a distinct iteration without copying proof. Keep useful owners until the user authorizes retirement.
 
@@ -35,7 +35,7 @@ Use the visual-axis criteria below and the bundled picker guide; no external var
 
 Compare independently runnable owners with `compare --ids "<id>,<id>"`. Its tab and iframe switcher references the originals; each original still owns its runtime and proof.
 
-Before archive or upload, read [portable-run-pack.md](references/portable-run-pack.md). `ship --id "<id>" [--include-proof]` verifies self-containment, writes `dist/prototype-lab/<slug>/` plus ZIP, and marks the owner complete. That status means packed; it does not establish browser acceptance or publication. Public sharing retains the session's authorization boundary.
+Before archive or upload, read [portable-run-pack.md](references/portable-run-pack.md). `ship --id "<id>" [--include-proof]` runs the static checks, writes `dist/prototype-lab/<slug>/` plus ZIP, and marks the owner complete. That status means packed; it does not establish browser acceptance or publication. Public sharing retains the session's authorization boundary.
 
 `scripts/package-prototype-lab.mjs` owns the portable pack. For ChatGPT Sites, use the available Sites building and hosting capabilities within the authorized publication scope.
 

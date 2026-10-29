@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 export async function collectPrototypeIndex({ workspace = process.cwd() } = {}) {
   const workspaceRoot = path.resolve(workspace);
   const prototypesRoot = path.join(workspaceRoot, "prototypes");
+  await assertNoLinks(prototypesRoot);
   const packageJson = await readJson(path.join(workspaceRoot, "package.json"), {});
   const commandPrefix = packageJson.scripts?.lab ? "pnpm run lab --" : "node <skill-root>/scripts/manage-prototype-lab.mjs";
   const files = await findMetadata(prototypesRoot);
@@ -16,7 +17,10 @@ export async function collectPrototypeIndex({ workspace = process.cwd() } = {}) 
   for (const file of files) {
     const folder = path.dirname(file);
     const metadata = JSON.parse(await fs.readFile(file, "utf8"));
-    const id = metadata.id || toPosix(path.relative(prototypesRoot, folder));
+    const id = toPosix(path.relative(prototypesRoot, folder));
+    if (!metadata || Array.isArray(metadata) || typeof metadata !== "object") throw new Error(`Invalid metadata: ${file}`);
+    if (metadata.id !== undefined && metadata.id !== id) throw new Error(`Metadata id does not match its owner folder: ${file}`);
+    if (metadata.title !== undefined && typeof metadata.title !== "string") throw new Error(`Invalid title: ${file}`);
     prototypes.push({
       id,
       title: metadata.title || path.basename(id),
@@ -58,9 +62,39 @@ export function resolvePrototypeId(id, prototypes) {
   return matches[0];
 }
 
+export function prototypeSources(primary, prototypes) {
+  const selected = new Map();
+  function visit(entry) {
+    if (selected.has(entry.id)) return;
+    selected.set(entry.id, entry);
+    for (const variant of entry.variants) {
+      const child = prototypes.find((candidate) => candidate.id === variant?.id);
+      if (!child) throw new Error(`Missing comparison owner: ${variant?.id}`);
+      visit(child);
+    }
+  }
+  visit(primary);
+  return [...selected.values()];
+}
+
+export async function assertNoLinks(file) {
+  const absolute = path.resolve(file);
+  let current = path.parse(absolute).root;
+  for (const part of absolute.slice(current.length).split(path.sep).filter(Boolean)) {
+    current = path.join(current, part);
+    const stat = await fs.lstat(current).catch((error) => {
+      if (error.code === "ENOENT") return null;
+      throw error;
+    });
+    if (!stat) break;
+    if (stat.isSymbolicLink()) throw new Error(`Linked path is outside the portable owner contract: ${current}`);
+  }
+}
+
 export async function writePrototypeInventory({ workspace = process.cwd() } = {}) {
   const workspaceRoot = path.resolve(workspace);
   const prototypesRoot = path.join(workspaceRoot, "prototypes");
+  await assertNoLinks(prototypesRoot);
   await fs.mkdir(prototypesRoot, { recursive: true });
   const payload = await collectPrototypeIndex({ workspace: workspaceRoot });
   const inventoryFile = path.join(prototypesRoot, "index.json");
@@ -96,7 +130,7 @@ function sha256(content) {
 
 export function renderPrototypeIndex(payload) {
   const rows = payload.prototypes.map((entry) => (
-    `<li><a href="./${escapeHtml(entry.id)}/index.html">${escapeHtml(entry.title)}</a> <span>${escapeHtml(entry.status)}</span> <code>${escapeHtml(entry.id)}</code></li>`
+    `<li><a href="./${escapeHtml(entry.id.split("/").map(encodeURIComponent).join("/"))}/index.html">${escapeHtml(entry.title)}</a> <span>${escapeHtml(entry.status)}</span> <code>${escapeHtml(entry.id)}</code></li>`
   )).join("\n") || "<li>No prototypes yet. Run <code>lab quick --title \"Name\" --question \"What should this decide?\"</code>.</li>";
   const html = `<!doctype html>
 <html lang="en">
@@ -128,12 +162,19 @@ ${rows}
 }
 
 async function findMetadata(root, current = root, output = []) {
-  const entries = await fs.readdir(current, { withFileTypes: true }).catch(() => []);
+  const entries = await fs.readdir(current, { withFileTypes: true }).catch((error) => {
+    if (current === root && error.code === "ENOENT") return [];
+    throw error;
+  });
+  if (entries.some((entry) => entry.name === "metadata.json" && entry.isFile())) {
+    output.push(path.join(current, "metadata.json"));
+    return output;
+  }
   for (const entry of entries) {
     if (entry.name.startsWith(".")) continue;
     const file = path.join(current, entry.name);
+    if (entry.isSymbolicLink()) throw new Error(`Linked owner path: ${file}`);
     if (entry.isDirectory()) await findMetadata(root, file, output);
-    else if (entry.name === "metadata.json") output.push(file);
   }
   return output;
 }
