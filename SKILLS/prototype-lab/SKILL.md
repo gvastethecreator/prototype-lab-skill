@@ -5,7 +5,7 @@ description: "Prototype browser UIs, flip live visual variants, compare standalo
 
 # Prototype Lab
 
-Use `quick` for a browser UI; `picker` for live visual directions of the same piece; `compare` for independently runnable options; `ship` for a static ZIP. One-file interactive explanations belong to `html-lab`; evidence reports to `html-report`; non-browser logic experiments use the repository's normal tools.
+Use `quick` for a browser UI; `picker` for live visual directions of the same piece; `compare` for independently runnable options; `ship` for a static ZIP. This folder contains the full prototype workflow. One-file explanations, evidence reports and non-browser logic experiments can use the repository's normal tools; no other skill is required.
 
 ## Quick: edit, observe, verify
 
@@ -24,7 +24,7 @@ The neutral default `blank` scaffold comes from `assets/prototype-blank/`. Choos
 
 ## Picker: one piece, distinct directions
 
-`prototype-lab` owns picker execution. `variant` supplies visual-axis criteria only.
+Use the visual-axis criteria below and the bundled picker guide; no external variant workflow is required.
 
 1. Keep the requested comparison scope: a control, component or coherent screen. Inspect its stack, product tokens, context and decision. Done when all directions can answer the same question with the same content and behavior.
 2. Default to three directions, cap five unless requested. Give each a name and a structural axis: hierarchy, layout, density, typography or interaction. Color-only changes do not count as a direction. Done when differences and their costs are visible.
