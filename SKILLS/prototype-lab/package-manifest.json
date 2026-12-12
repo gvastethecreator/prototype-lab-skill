@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "packageRoot": "SKILLS/prototype-lab",
   "algorithm": "sha256",
-  "packageSha256": "3b7b48b831aee28c222e6377800dfbc4b7ccf8cbf9b82814d4e15a1fe2430422",
+  "packageSha256": "9886a96607859360caa18913e88d7fd9d642de73901e190e11d099ef26a8926a",
   "excludedFromDigest": [
     "package-manifest.json"
   ],
@@ -377,8 +377,8 @@
     },
     {
       "path": "references/quality-bar.md",
-      "sha256": "82cf95efd90b7640183deef65996229971424e2309a44ca1c7c6c6a82adcfaf6",
-      "bytes": 2802
+      "sha256": "a7d02d80c431453d8c5a872abb7822853ed126c440a31562d5b0c3fb9f3c1361",
+      "bytes": 3044
     },
     {
       "path": "scripts/build-prototype-index.mjs",

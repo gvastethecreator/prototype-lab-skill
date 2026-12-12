@@ -19,6 +19,7 @@ Read before browser acceptance of an owner or picker. Match checks to the questi
 - Check semantic controls, labels, readable contrast, visible focus and the keyboard path. The picker cannot steal keys from the UI or cover its primary action.
 - Inspect one desktop viewport. Add a phone width (`390x844`) for mobile or responsive work. No accidental horizontal overflow, clipped text, colliding targets or trapped scroll; intentional canvas pan is fine.
 - A screenshot shows a rendered state. It does not prove transitions, keyboard behavior, reset, portability or a flow.
+- When motion is the comparison, replay the same action from the same state in each variant. Switch variants halfway, then return. Check that stale animation callbacks cannot change the active variant and reduced motion preserves the result.
 
 ## Evidence and ownership
 
