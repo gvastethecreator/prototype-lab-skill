@@ -40,7 +40,7 @@ In this repository:
 pnpm run lab -- help
 pnpm run lab -- init
 pnpm run lab -- quick --title "Dispatch board" --question "Can an operator resolve an incident without losing queue context?" --profile tool
-pnpm run lab -- preview --id 001 --open
+pnpm run lab -- preview --id 001
 pnpm run lab -- verify --id 001
 pnpm run lab -- fork --from 001 --title "Dispatch board compact"
 pnpm run lab -- compare --ids 001,002 --title "Dispatch comparison"

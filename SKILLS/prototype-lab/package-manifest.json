@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "packageRoot": "SKILLS/prototype-lab",
   "algorithm": "sha256",
-  "packageSha256": "bcd64f34950eebf4ad74897e20e1fa94ee57a9813cafc359d0784f027f59f2dd",
+  "packageSha256": "3b7b48b831aee28c222e6377800dfbc4b7ccf8cbf9b82814d4e15a1fe2430422",
   "excludedFromDigest": [
     "package-manifest.json"
   ],
@@ -402,8 +402,8 @@
     },
     {
       "path": "SKILL.md",
-      "sha256": "12c969274f4f6ea0e059a402705b71d82c8cbecdd41d8e2e5bcdeac6fc1876a6",
-      "bytes": 5060
+      "sha256": "2a53d8b7fc339f2b96fbedc974d705f3ac0360d382f58ad2f42bcb404ebe956b",
+      "bytes": 5210
     }
   ]
 }
