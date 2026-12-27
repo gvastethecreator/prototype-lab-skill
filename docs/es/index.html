@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Prototype Lab · Ideas rápidas, cada una en su carpeta</title>
+<script>
+(() => {
+  const root = "/prototype-lab-skill/";
+  const key = "language:" + root;
+  let saved;
+  try { saved = localStorage.getItem(key); } catch {}
+  const preferred = saved || (navigator.languages || [navigator.language])
+    .map(tag => tag.split("-")[0].toLowerCase())
+    .find(lang => lang === "en" || lang === "es");
+  const robot = navigator.webdriver || /bot|crawler|spider|slurp|bingpreview|facebookexternalhit|lighthouse|google|yandex/i.test(navigator.userAgent);
+  if (!robot && new URLSearchParams(location.search).get("lang") !== "en" && location.pathname === root && preferred === "es") {
+    location.replace(root + "es/" + location.search + location.hash);
+  }
+  document.addEventListener("click", event => {
+    const link = event.target.closest("a[data-language]");
+    if (!link) return;
+    const target = new URL(link.href);
+    target.search = location.search;
+    target.hash = location.hash;
+    target.searchParams.delete("lang");
+    try { localStorage.setItem(key, link.dataset.language); }
+    catch { target.searchParams.set("lang", link.dataset.language); }
+    link.href = target.href;
+  });
+})();
+</script>
+<meta name="description" content="Con Prototype Lab podés probar variantes de una interfaz en vivo, comparar prototipos en el navegador y guardarlos en un ZIP con todo lo necesario.">
+<link rel="canonical" href="https://gvastethecreator.github.io/prototype-lab-skill/es/">
+<link rel="alternate" hreflang="en" href="https://gvastethecreator.github.io/prototype-lab-skill/">
+<link rel="alternate" hreflang="es" href="https://gvastethecreator.github.io/prototype-lab-skill/es/">
+<link rel="alternate" hreflang="x-default" href="https://gvastethecreator.github.io/prototype-lab-skill/">
+<meta property="og:title" content="Prototype Lab · Ideas rápidas, cada una en su carpeta">
+<meta property="og:description" content="Con Prototype Lab podés probar variantes de una interfaz en vivo, comparar prototipos en el navegador y guardarlos en un ZIP con todo lo necesario.">
+<meta property="og:image" content="https://gvastethecreator.github.io/prototype-lab-skill/es/og.jpg">
+<meta property="og:image:alt" content="Prototype Lab. Una idea, su carpeta. Opciones para probar y comparar prototipos.">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:url" content="https://gvastethecreator.github.io/prototype-lab-skill/es/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_AR">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Prototype Lab · Ideas rápidas, cada una en su carpeta">
+<meta name="twitter:description" content="Con Prototype Lab podés probar variantes de una interfaz en vivo, comparar prototipos en el navegador y guardarlos en un ZIP con todo lo necesario.">
+<meta name="twitter:image" content="https://gvastethecreator.github.io/prototype-lab-skill/es/og.jpg">
+<meta name="twitter:image:alt" content="Prototype Lab. Una idea, su carpeta. Opciones para probar y comparar prototipos.">
+    <link rel="stylesheet" href="../styles.css" />
+  <style>
+.languages { display:flex; align-items:center; flex:none; font:12px/1 Arial,sans-serif; letter-spacing:normal; }
+.languages a { display:grid; place-items:center; min-width:32px; min-height:44px; font:inherit; color:inherit; opacity:.7; text-decoration:none; }
+.languages a:is([aria-current],:hover,:focus-visible) { opacity:1; text-decoration:underline; text-underline-offset:4px; }
+html:lang(es) h1{line-height:.93} @media(max-width:640px){h1,.hero h1{font-size:16vw} .site-header{gap:8px} code{overflow-wrap:anywhere}}
+</style>
+<link rel="icon" href="data:,">
+</head>
+  <body>
+    <header class="site-header">
+      <a class="mark" href="#top" aria-label="Prototype Lab, volver arriba"><span aria-hidden="true">⌁</span><strong>Prototype Lab</strong></a>
+      <nav aria-label="Navegación principal">
+        <a href="#proof">Opciones</a>
+        <a href="https://github.com/gvastethecreator/prototype-lab-skill">GitHub</a>
+      </nav>
+    <div class="languages" role="navigation" aria-label="Idioma">
+  <a href="/prototype-lab-skill/" data-language="en" lang="en" hreflang="en">EN</a> /
+  <a href="/prototype-lab-skill/es/" data-language="es" lang="es" hreflang="es" aria-current="page">ES</a>
+</div>
+</header>
+
+    <main id="top">
+      <section class="hero" aria-labelledby="hero-title">
+        <p class="kicker">Una skill para armar prototipos en tu equipo</p>
+        <h1 id="hero-title">Una idea.<br /><em>Su carpeta.</em></h1>
+        <div class="hero-bottom">
+          <p>Probá variantes en la misma página. Guardá cada prototipo en su carpeta con fecha. Compará dos opciones y armá un ZIP estático sin coordinar mil experimentos.</p>
+          <div class="actions">
+            <a class="button primary" href="https://skills.sh/gvastethecreator/prototype-lab-skill/prototype-lab">Instalá la skill</a>
+            <a class="button" href="https://github.com/gvastethecreator/prototype-lab-skill">Revisá el código</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="signal" aria-label="Alcance de Prototype Lab">
+        <div><strong>01</strong><span>responsable por prototipo</span></div>
+        <div><strong>00</strong><span>entornos externos</span></div>
+        <div><strong>ZIP</strong><span>paquete estático</span></div>
+        <div><strong>3</strong><span>variantes por defecto</span></div>
+      </section>
+
+      <section class="proof" id="proof" aria-labelledby="proof-title">
+        <div class="section-label"><span>LAB / 01</span><p>El camino más corto</p></div>
+        <div class="section-content">
+          <h2 id="proof-title">Probá, compará y compartí.</h2>
+          <p>Las variantes se ven en la misma página. Los prototipos con fecha se guardan en <code>prototypes/YYYY/MM/NNN-slug/</code>. La verificación comprueba que el prototipo funcione por sí solo. No hace falta juntar capturas en cuatro tamaños.</p>
+        </div>
+      </section>
+
+      <section class="boundary" aria-labelledby="boundary-title">
+        <p class="kicker">Dónde está el límite</p>
+        <h2 id="boundary-title">Cada prueba con su alcance.<br />Cada variante en su lugar.</h2>
+        <p>La página de comparación alterna entre prototipos. Cada uno se ejecuta por su cuenta. El ZIP reúne archivos, pero un borrador sigue siendo un borrador.</p>
+      </section>
+    </main>
+
+    <footer>
+      <p>Licencia MIT · funciona en tu equipo · archivos estáticos.</p>
+      <p><a href="https://github.com/sponsors/gvastethecreator">GitHub Sponsors</a> · <a href="https://ko-fi.com/gvaste">Ko-fi</a></p>
+    </footer>
+  </body>
+</html>
