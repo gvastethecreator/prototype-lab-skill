@@ -5,6 +5,7 @@
 - Two to four working versions of one thing on one page, all running at once.
 - Each version is a set of moves that finish the same task. The built-in check plays the task in every version, counts the actions and points out versions that ask for the same moves.
 - Choose a version and pin notes on any of them. The choice reaches the agent as text.
+- New site at https://prototype-lab.gvaste.dev/. The old address leads there.
 - Breaking: dated folders, ids, the gallery, comparison pages, ZIP packs, the picker code and `manage-prototype-lab.mjs` are gone.
 
 ## 2026-08-26 — smaller lab

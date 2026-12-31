@@ -1,116 +1,14 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Prototype Lab · Fast ideas, owned folders</title>
-<script>
-(() => {
-  const root = "/prototype-lab-skill/";
-  const key = "language:" + root;
-  let saved;
-  try { saved = localStorage.getItem(key); } catch {}
-  const preferred = saved || (navigator.languages || [navigator.language])
-    .map(tag => tag.split("-")[0].toLowerCase())
-    .find(lang => lang === "en" || lang === "es");
-  const robot = navigator.webdriver || /bot|crawler|spider|slurp|bingpreview|facebookexternalhit|lighthouse|google|yandex/i.test(navigator.userAgent);
-  if (!robot && new URLSearchParams(location.search).get("lang") !== "en" && location.pathname === root && preferred === "es") {
-    location.replace(root + "es/" + location.search + location.hash);
-  }
-  document.addEventListener("click", event => {
-    const link = event.target.closest("a[data-language]");
-    if (!link) return;
-    const target = new URL(link.href);
-    target.search = location.search;
-    target.hash = location.hash;
-    target.searchParams.delete("lang");
-    try { localStorage.setItem(key, link.dataset.language); }
-    catch { target.searchParams.set("lang", link.dataset.language); }
-    link.href = target.href;
-  });
-})();
-</script>
-<meta name="description" content="Prototype Lab: live UI pickers and dated, self-contained browser prototypes you can compare and zip.">
-<link rel="canonical" href="https://gvastethecreator.github.io/prototype-lab-skill/">
-<link rel="alternate" hreflang="en" href="https://gvastethecreator.github.io/prototype-lab-skill/">
-<link rel="alternate" hreflang="es" href="https://gvastethecreator.github.io/prototype-lab-skill/es/">
-<link rel="alternate" hreflang="x-default" href="https://gvastethecreator.github.io/prototype-lab-skill/">
-<meta property="og:title" content="Prototype Lab · Fast ideas, owned folders">
-<meta property="og:description" content="Prototype Lab: live UI pickers and dated, self-contained browser prototypes you can compare and zip.">
-<meta property="og:image" content="https://gvastethecreator.github.io/prototype-lab-skill/og.jpg">
-<meta property="og:image:alt" content="Prototype Lab. Two versions of the same beat maker. A asks before erasing the beat. B erases it and offers Undo.">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:type" content="image/jpeg">
-<meta property="og:url" content="https://gvastethecreator.github.io/prototype-lab-skill/">
-<meta property="og:type" content="website">
-<meta property="og:locale" content="en_US">
-<meta property="og:locale:alternate" content="es_AR">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Prototype Lab · Fast ideas, owned folders">
-<meta name="twitter:description" content="Prototype Lab: live UI pickers and dated, self-contained browser prototypes you can compare and zip.">
-<meta name="twitter:image" content="https://gvastethecreator.github.io/prototype-lab-skill/og.jpg">
-<meta name="twitter:image:alt" content="Prototype Lab. Two versions of the same beat maker. A asks before erasing the beat. B erases it and offers Undo.">
-    <link rel="stylesheet" href="styles.css" />
-  <style>
-.languages { display:flex; align-items:center; flex:none; font:12px/1 Arial,sans-serif; letter-spacing:normal; }
-.languages a { display:grid; place-items:center; min-width:32px; min-height:44px; font:inherit; color:inherit; opacity:.7; text-decoration:none; }
-.languages a:is([aria-current],:hover,:focus-visible) { opacity:1; text-decoration:underline; text-underline-offset:4px; }
-html:lang(es) h1{line-height:.93} @media(max-width:640px){h1,.hero h1{font-size:16vw} .site-header{gap:8px} code{overflow-wrap:anywhere}}
-</style>
-<link rel="icon" href="data:,">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototype Lab</title>
+<meta http-equiv="refresh" content="0; url=https://prototype-lab.gvaste.dev/">
+<link rel="canonical" href="https://prototype-lab.gvaste.dev/">
+<style>body { margin: 0; min-height: 100vh; display: grid; place-content: center; text-align: center; background: #111; color: #ddd; font: 18px/1.5 system-ui, sans-serif; } a { color: #fff; }</style>
 </head>
-  <body>
-    <header class="site-header">
-      <a class="mark" href="#top" aria-label="Prototype Lab, back to top"><span aria-hidden="true">⌁</span><strong>Prototype Lab</strong></a>
-      <nav aria-label="Primary navigation">
-        <a href="#proof">Routes</a>
-        <a href="https://github.com/gvastethecreator/prototype-lab-skill">GitHub</a>
-      </nav>
-    <div class="languages" role="navigation" aria-label="Language">
-  <a href="/prototype-lab-skill/" data-language="en" lang="en" hreflang="en" aria-current="page">EN</a> /
-  <a href="/prototype-lab-skill/es/" data-language="es" lang="es" hreflang="es">ES</a>
-</div>
-</header>
-
-    <main id="top">
-      <section class="hero" aria-labelledby="hero-title">
-        <p class="kicker">Local-first prototype skill</p>
-        <h1 id="hero-title">Fast ideas.<br /><em>Owned folders.</em></h1>
-        <div class="hero-bottom">
-          <p>Picker for live visual variants. Dated owners for real prototypes. Compare two options. Package a static ZIP. No experiment orchestra.</p>
-          <div class="actions">
-            <a class="button primary" href="https://skills.sh/gvastethecreator/prototype-lab-skill/prototype-lab">Install the skill</a>
-            <a class="button" href="https://github.com/gvastethecreator/prototype-lab-skill">Inspect the source</a>
-          </div>
-        </div>
-      </section>
-
-      <section class="signal" aria-label="Prototype Lab boundaries">
-        <div><strong>01</strong><span>owner per artifact</span></div>
-        <div><strong>00</strong><span>external runtime</span></div>
-        <div><strong>ZIP</strong><span>static pack</span></div>
-        <div><strong>3</strong><span>picker variants, default</span></div>
-      </section>
-
-      <section class="proof" id="proof" aria-labelledby="proof-title">
-        <div class="section-label"><span>LAB / 01</span><p>Smallest route</p></div>
-        <div class="section-content">
-          <h2 id="proof-title">Picker, quick, compare, ship.</h2>
-          <p>Live visual variants stay in the page. Dated work lives at <code>prototypes/YYYY/MM/NNN-slug/</code>. Verify is self-containment, not a four-viewport receipt machine.</p>
-        </div>
-      </section>
-
-      <section class="boundary" aria-labelledby="boundary-title">
-        <p class="kicker">The refusal</p>
-        <h2 id="boundary-title">No proof laundering.<br />No variant soup.</h2>
-        <p>A compare page can switch artifacts; it does not own their runtime. A package can carry files; it does not turn a draft into a production claim.</p>
-      </section>
-    </main>
-
-    <footer>
-      <p>MIT licensed · local-first · static by design.</p>
-      <p><a href="https://github.com/sponsors/gvastethecreator">GitHub Sponsors</a> · <a href="https://ko-fi.com/gvaste">Ko-fi</a></p>
-    </footer>
-  </body>
+<body>
+<p>Prototype Lab is now at <a href="https://prototype-lab.gvaste.dev/">prototype-lab.gvaste.dev</a></p>
+</body>
 </html>

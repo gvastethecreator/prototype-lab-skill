@@ -1,5 +1,9 @@
 # Prototype Lab
 
+[![Three working versions of a photo editor's tone controls, side by side: a curve, dragging on the photo, and ready-made looks](https://prototype-lab.gvaste.dev/prototype-lab.jpg)](https://prototype-lab.gvaste.dev/)
+
+[Try it](https://prototype-lab.gvaste.dev/) or [read it in Spanish](https://prototype-lab.gvaste.dev/es/).
+
 An agent skill that makes two to four working versions of one thing and puts them on one page, so you can try them, choose one and send your notes back.
 
 - **Every version works.** You finish the same task in each, with the same content.
