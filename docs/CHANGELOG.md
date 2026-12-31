@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-31: made again from scratch
+
+- Two to four working versions of one thing on one page, all running at once.
+- Each version is a set of moves that finish the same task. The built-in check plays the task in every version, counts the actions and points out versions that ask for the same moves.
+- Choose a version and pin notes on any of them. The choice reaches the agent as text.
+- Breaking: dated folders, ids, the gallery, comparison pages, ZIP packs, the picker code and `manage-prototype-lab.mjs` are gone.
+
 ## 2026-08-26 — smaller lab
 
 - Cut experiment, preflight, materialize, vary, prompt library, doctor, hub modes, and orchestrator review.
