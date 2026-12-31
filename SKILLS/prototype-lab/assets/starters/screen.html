@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NAME</title>
+<script src="../_lab/lab.js"></script>
+<script src="../shared/content.js"></script>
+<style>
+  /* The product's own look goes here. */
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+</style>
+<body>
+<main id="app"></main>
+<script>
+  const app = document.getElementById("app");
+  let state;
+
+  function draw() {}
+
+  // Same names in every version. Each one sets the whole state.
+  lab.moment("Start", () => { state = structuredClone(CONTENT); draw(); });
+
+  // The shortest way to finish the task here. Real code calls lab.done() when it is finished.
+  lab.task(async (hand) => {
+    // await hand.click("text=Invoices", { button: "right" }); await hand.type("red"); await hand.press("Enter"); await hand.drag("#a", "#b");
+  });
+
+  state = structuredClone(CONTENT); draw();
+</script>
+</html>

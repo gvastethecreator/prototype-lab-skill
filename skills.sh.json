@@ -4,10 +4,8 @@
   "groupings": [
     {
       "title": "Prototypes",
-      "description": "Quick browser/UI prototypes, reusable prompts, evidence-backed comparisons and reviews, verification, and portable packs.",
-      "skills": [
-        "prototype-lab"
-      ]
+      "description": "Working versions of one thing, side by side, to try and choose from.",
+      "skills": ["prototype-lab"]
     }
   ]
 }

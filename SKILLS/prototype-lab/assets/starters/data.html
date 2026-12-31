@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NAME</title>
+<script src="../_lab/lab.js"></script>
+<script src="../shared/content.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-variant-numeric: tabular-nums; }
+</style>
+<body>
+<main id="view"></main>
+<script>
+  const view = document.getElementById("view");
+  let rows;
+
+  function draw() {}
+
+  // Every version shows the same sets: the usual one, nothing, one that breaks the scale, too many.
+  for (const name in CONTENT.sets) lab.moment(name, () => { rows = CONTENT.sets[name]; draw(); });
+
+  // The question the reader must answer, for example: find the worst day and open it. Call lab.done() when it is found.
+  lab.task(async (hand) => {});
+
+  rows = Object.values(CONTENT.sets)[0]; draw();
+</script>
+</html>

@@ -1,46 +1,73 @@
 ---
 name: prototype-lab
-description: "Prototype browser UIs, flip live visual variants, compare standalone options, or package a portable static build."
+license: MIT
+description: "Working versions of one thing, side by side, so the user can try them and choose. Use when a screen, interaction, game mechanic, motion or data view could work in several ways and seeing them beats discussing them, or when the user asks for prototypes, options, versions or directions of something."
+compatibility: "Node 18+ for the helper. The result is plain HTML that opens in any browser, offline."
 ---
 
 # Prototype Lab
 
-Use `quick` for a browser UI; `picker` for live visual directions of the same piece; `compare` for independently runnable options; `ship` for a static ZIP. This folder contains the full prototype workflow. One-file explanations, evidence reports and non-browser logic experiments can use the repository's normal tools; no other skill is required.
+Give the user two to four versions that really work, on one page, and bring their choice into the project. Spend your effort on the ideas: the page, the comparison and the notes are already built.
 
-## Quick: edit, observe, verify
+## 1. Know the thing
 
-Resolve the installed skill root and the target workspace. Call the portable tool with both paths explicit:
+Look at the place where it will live: the current screen, its look, its real content. Settle two sentences:
 
-```text
-node "<skill-root>/scripts/manage-prototype-lab.mjs" <command> --workspace "<workspace>"
+- **Task:** what a person does with it, start to finish, in words that favour no version. "Give Invoices a red icon, then undo it."
+- **Fixed:** what every version shares. If the question is how it works, the look is fixed. If the question is how it looks, the behaviour is fixed.
+
+If it lives inside something else, that surrounding is part of every version. Copy it from a real capture and put the thing in its exact place. A button chosen on an empty background gets rejected when it is built.
+
+## 2. Place the bets, before any code
+
+Write one line per version:
+
+> **Name** · the moves that finish the task · what becomes easy · what gets worse
+
+The moves decide. "Right-click, type, Enter" and "open the app, pick, drag onto the folder" are two versions. The same moves with the panel on another side are one version. When the moves cannot differ (a logo, an entrance, a poster), compare what the eye meets first and what it remembers.
+
+- One version may be the one everybody expects.
+- At least one drops something the request takes for granted: the window, the list, the button, the step.
+- Every version loses at something. If one has no cost, you have not found it yet.
+- Replace a version you would not defend. Two strong ones beat four.
+- Two questions at once (how they move, how you command them): versions answer the one that changes the moves, moments the other.
+
+## 3. Build
+
+```sh
+node <skill>/scripts/lab.mjs new <folder> --title "Change a folder icon" --task "Give Invoices a red icon, then undo it" --kind screen --versions 3
 ```
 
-1. Reuse the requested or existing owner for this idea. Otherwise run `quick --title "<title>" --question "<decision>"`; it creates the owner and refreshes inventory. Use its returned `id` and workspace-relative `path`. No separate `init` is needed.
-2. Edit inside that owner. Default `blank` is an empty canvas, not a finished design. Build the composition around the task and product: real content, a clear primary action, deliberate type and spacing, and the states needed to answer the question. Keep runtime and assets local. Done when the main path visibly answers the decision.
-3. Read [quality-bar.md](references/quality-bar.md), inspect the rendered UI and exercise that path. Reuse a healthy preview. When an HTTP origin is needed, run `preview --id "<id>"` and inspect its returned URL. Add `--open` only when the user asks to open the browser. Repair observed defects. Done when the relevant visual and interaction checks pass.
-4. For static references use `verify --id "<id>"` unless packaging the same revision with `ship`, which already verifies the owner. Check the result and stop on a blocker. Both paths check local HTML/CSS references and literal module imports. Generated URLs and runtime requests still need browser checks. When proof is needed, attach a real capture with `attach-proof --id "<id>" --file "<absolute-image-path>"`. Report the observed state, result and remaining limits. Static verification or a copied screenshot alone cannot prove interaction.
+`--kind` is `screen`, `play` (games and motion: fixed steps, same random numbers, and a switch that sends one hand to every version) or `data` (same sets of rows, including empty and extreme). Use the project's folder for prototypes, or `prototypes/<date>-<name>/`. `--lang es` puts the page in Spanish.
 
-The neutral default `blank` scaffold comes from `assets/prototype-blank/`. Choose `--profile tool|mobile|canvas` only when that scaffold fits the task. `adopt --path "<absolute-static-folder>" --question "<decision>"` imports an existing build; `fork --from "<id>"` creates a distinct iteration without copying proof. Keep useful owners until the user authorizes retirement.
+- `brief.js`: name, bet (one short line with its cost) and sizes, such as `Phone: [390, 844]`.
+- `shared/content.js`: the real content. No version has its own.
+- `a/index.html`, `b/index.html`…: one version each, with everything the task touches working, including one wrong turn and the way back. Leave out what the task never reaches.
 
-## Picker: one piece, distinct directions
+Three calls connect a version to the page. The starters show them in place:
 
-Use the visual-axis criteria below and the bundled picker guide; no external variant workflow is required.
+- `lab.moment(name, fn)`: a named state, such as "Nothing found". Same names in every version, so the user sees all of them in the same state at once. `fn` sets the whole state.
+- `lab.done()`: called by the real code when the task is finished.
+- `lab.task(async (hand) => …)`: the shortest way through, with `hand.click`, `type`, `press`, `drag`, `hover`, `wait`. The page plays it in every version at once and counts the actions. Targets are CSS selectors or `"text=Invoices"`.
 
-1. Keep the requested comparison scope: a control, component or coherent screen. Inspect its stack, product tokens, context and decision. Done when all directions can answer the same question with the same content and behavior.
-2. Default to three directions, cap five unless requested. Give each a name and a structural axis: hierarchy, layout, density, typography or interaction. Color-only changes do not count as a direction. Done when differences and their costs are visible.
-3. Build an isolated route or HTML file using [picker.md](references/picker.md). One direction at full size in realistic context; reserve space for picker chrome. No dated owner or lab CLI is needed unless the user also wants a catalogued artifact. Done when switching, keyboard use and reload selection work.
-4. Apply [quality-bar.md](references/quality-bar.md) to every direction. Show the set with one sentence per tradeoff. If selection is unresolved, let the user choose; if a winner and integration are already authorized, continue. Remove the picker only within the user's cleanup authority.
+Drag with pointer events, not HTML5 drag and drop.
 
-## Compare and package
+## 4. Check
 
-Compare independently runnable owners with `compare --ids "<id>,<id>"`. Its tab and iframe switcher references the originals; each original still owns its runtime and proof.
+Open `index.html#check` in a browser and read the text in `#report`. It tries every version, size and moment, plays each task, and lists errors, cut text and versions that ask for the same moves. Fix them until it says `READY`; if a line is on purpose, tell the user why. Then look at the side by side view and at each version large, and use each one yourself with one wrong move.
 
-Before archive or upload, read [portable-run-pack.md](references/portable-run-pack.md). `ship --id "<id>" [--include-proof]` runs the static checks, writes `dist/prototype-lab/<slug>/` plus ZIP, and marks the owner complete. That status means packed; it does not establish browser acceptance or publication. Public sharing retains the session's authorization boundary.
+## 5. Let the user choose
 
-`scripts/package-prototype-lab.mjs` owns the portable pack. For ChatGPT Sites, use the available Sites building and hosting capabilities within the authorized publication scope.
+```sh
+node <skill>/scripts/lab.mjs open <folder>
+```
 
-## Ownership and gallery
+It prints a local address and ends when the user sends their choice, which it prints and saves in `choice.md`. Run it in the background if your client tells you when a command ends. The page also works by opening `index.html`: the user copies the choice and pastes it. `lab.mjs file <folder>` makes one file to share, or to try on the phone or tablet the thing is for.
 
-Each independent artifact lives at `prototypes/<YYYY>/<MM>/<NNN>-<slug>/`, runs from its `index.html`, and uses `metadata.json` as its source of truth. Preserve unmanaged folders.
+Say in the chat: the link, one line per version, which one you would build and why, and anything you added that nobody asked for. Then stop. The choice is theirs.
 
-Creation, `init`, `sync` and `ship` refresh `prototypes/index.json`. The managed generic gallery updates only while its generated content is unchanged. Existing custom or edited renderers stay byte-for-byte intact; refresh their data through the project's gallery tool. Older unmarked HTML belongs to the project. `sync --renderer replace` requires explicit authority to replace that renderer.
+## 6. Bring it into the project
+
+The answer names a version, the notes pinned on it, and notes pinned on the others. A note on another version means "bring this over". "None of these" asks for new bets, not for the same ones repainted: read what was rejected, and add the new versions to the same lab.
+
+Repeat the decision in one line, with the mix. Before you build, separate what was chosen (moves, order, sizes, timing, words) from what was only scenery (fake content, the surrounding, shortcuts). Build it in the real place with the project's own parts, then open it next to the chosen version and go through the same moments. Keep the lab folder as the reference and delete nothing unless asked.

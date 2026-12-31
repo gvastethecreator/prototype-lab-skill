@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NAME</title>
+<script src="../_lab/lab.js"></script>
+<script src="../shared/content.js"></script>
+<style>
+  body { margin: 0; overflow: hidden; background: #111; }
+  canvas { display: block; width: 100vw; height: 100vh; }
+</style>
+<body>
+<canvas aria-label="NAME"></canvas>
+<script>
+  const canvas = document.querySelector("canvas"), ctx = canvas.getContext("2d");
+  // Draw in CONTENT.view units. The picture keeps its proportions at any size.
+  const { w: W, h: H } = CONTENT.view;
+  function fit() { const d = devicePixelRatio; canvas.width = innerWidth * d; canvas.height = innerHeight * d; const s = Math.min(canvas.width / W, canvas.height / H); ctx.setTransform(s, 0, 0, s, (canvas.width - W * s) / 2, (canvas.height - H * s) / 2); }
+  addEventListener("resize", fit); fit();
+  let world;
+
+  lab.moment("Start", () => { world = { t: 0 }; });
+  world = { t: 0 };
+
+  lab.loop({
+    // 60 times a second. "Same input" on the page sends one hand to every version. lab.random() gives every version the same numbers.
+    step(input) {
+      world.t++;
+      // input.held("ArrowLeft", "KeyA")  input.pressed("Space")  input.released("Space")  input.pointer.x (0 to 1)
+    },
+    draw() { ctx.clearRect(-W, -H, W * 3, H * 3); },
+  });
+
+  // The same test in every version, for example: get across the gap. Call lab.done() when it happens.
+  lab.task(async (hand) => {
+    // await hand.press("ArrowRight", { hold: 800 });
+  });
+</script>
+</html>
